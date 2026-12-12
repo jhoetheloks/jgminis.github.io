@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JG minis</title>
+<meta name="theme-color" content="#162b67">
+<meta name="description" content="JG minis — sistema de vendas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JG minis">
+<style>
+  html, body { margin: 0; height: 100%; background: #162b67; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #f5f6f8; }
+  #capa { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+          background: #162b67; color: #fff; text-align: center; padding: 24px; transition: opacity .4s; z-index: 2; }
+  #capa img { width: 180px; max-width: 50vw; }
+  #capa .giro { width: 34px; height: 34px; border: 4px solid #ffffff44; border-top-color: #f59e0b; border-radius: 50%; animation: g 1s linear infinite; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  #capa p { margin: 0; color: #c7d2fe; font-size: 15px; }
+  #planoB { display: none; flex-direction: column; gap: 10px; align-items: center; }
+  .btn { display: inline-block; background: #f59e0b; color: #111; font-weight: 700; padding: 12px 22px; border-radius: 999px; text-decoration: none; border: 0; font-size: 16px; cursor: pointer; }
+  .btn.claro { background: transparent; color: #fff; border: 2px solid #ffffff88; }
+  #instalar { position: fixed; right: 12px; bottom: 12px; z-index: 3; display: none; box-shadow: 0 4px 14px #0005; }
+</style>
+</head>
+<body>
+<iframe id="app" title="JG minis" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+
+<div id="capa">
+  <img src="logo.png" alt="JG minis">
+  <div class="giro" id="giro"></div>
+  <p id="msg">Abrindo o sistema…</p>
+  <div id="planoB">
+    <p>O app não abriu aqui dentro (o Google pode pedir login ou bloquear o acesso dentro de outro site).</p>
+    <a class="btn" id="direto" href="#" target="_top">Abrir o app direto</a>
+    <button class="btn claro" id="mostrar">Mostrar mesmo assim</button>
+  </div>
+</div>
+
+<button class="btn" id="instalar">⬇ Instalar app</button>
+<a class="btn claro" id="dica" href="#" target="_top" style="position:fixed;left:12px;bottom:12px;z-index:3;display:none;background:#162b67;font-size:13px;padding:8px 14px">Ficou em branco? Abrir o app direto</a>
+
+<script>
+  // Endereço do app publicado no Google Apps Script
+  const APP = 'https://script.google.com/macros/s/AKfycbwxJx1_7OWT2SNQFYc2PNKsobwwAXVnrLU0izfjka6GdV4MnRBYaSo15vkigjBqBtfsqg/exec';
+  const app = document.getElementById('app'), capa = document.getElementById('capa');
+  document.getElementById('direto').href = APP; document.getElementById('dica').href = APP;
+  app.src = APP;
+  const esconderCapa = () => { capa.style.opacity = 0; setTimeout(() => capa.style.display = 'none', 400); };
+  app.addEventListener('load', () => setTimeout(() => { esconderCapa(); const d = document.getElementById('dica'); d.style.display = 'inline-block'; setTimeout(() => d.style.display = 'none', 15000); }, 1500));
+  // se demorar muito, oferece abrir direto
+  setTimeout(() => {
+    if (capa.style.display === 'none') return;
+    document.getElementById('giro').style.display = 'none';
+    document.getElementById('msg').style.display = 'none';
+    document.getElementById('planoB').style.display = 'flex';
+  }, 25000);
+  document.getElementById('mostrar').onclick = esconderCapa;
+
+  // aplicativo instalável
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let pedido = null; const bi = document.getElementById('instalar');
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; bi.style.display = 'inline-block'; setTimeout(() => bi.style.display = 'none', 20000); });
+  bi.onclick = async () => { if (!pedido) return; bi.style.display = 'none'; pedido.prompt(); pedido = null; };
+  window.addEventListener('appinstalled', () => { bi.style.display = 'none'; });
+</script>
+</body>
+</html>
